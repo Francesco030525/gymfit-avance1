@@ -1,0 +1,78 @@
+nav {
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.nav-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-left: auto;
+}
+
+.nav-enlaces a {
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-enlaces a:hover,
+.nav-enlaces a:focus-visible {
+  color: #8ee6cb;
+  text-decoration: underline;
+}
+
+.nav-etapa { font-size: .875rem; }
+
+.consulta-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+  margin-top: 28px;
+  padding: 24px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px #14323b15;
+}
+
+.consulta-formulario label { font-weight: 700; }
+
+.consulta-formulario input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #8ca2a9;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.consulta-formulario input:focus-visible {
+  outline: 3px solid #8ee6cb;
+  outline-offset: 2px;
+}
+
+.consulta-formulario input[aria-invalid="true"] { border-color: #b42318; }
+.consulta-formulario small { color: #60747c; }
+.consulta-error { color: #a21d15; margin: 2px 0; }
+
+.consulta-formulario button {
+  align-self: flex-start;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 22px;
+  background: #006b59;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.consulta-formulario button:hover,
+.consulta-formulario button:focus-visible { background: #004c41; }
+
+@media (max-width: 640px) {
+  .nav-enlaces { order: 3; width: 100%; margin-left: 0; }
+  .nav-etapa { margin-left: auto; }
+  .consulta-formulario { padding: 20px; }
+}
