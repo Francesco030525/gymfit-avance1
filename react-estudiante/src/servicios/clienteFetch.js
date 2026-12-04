@@ -5,7 +5,7 @@ async function leer(recurso, descripcion, permitir404 = false) {
   try {
     respuesta = await fetch(`${BASE_URL}${recurso}`);
   } catch {
-    throw new Error('No se pudo conectar con el API de GymFit. Comprueba que json-server esté iniciado.');
+    throw new Error('No se pudo conectar con Express. Comprueba que api-express esté iniciado.');
   }
   if (!respuesta.ok) {
     if (respuesta.status === 404 && permitir404) return null;
@@ -16,4 +16,3 @@ async function leer(recurso, descripcion, permitir404 = false) {
 
 export const obtenerClases = () => leer('/clases', 'el catálogo');
 export const obtenerClase = id => leer(`/clases/${encodeURIComponent(id)}`, 'el detalle de la clase', true);
-export const buscarUsuarios = correo => leer(`/usuarios?correo=${encodeURIComponent(correo)}`, 'el usuario');

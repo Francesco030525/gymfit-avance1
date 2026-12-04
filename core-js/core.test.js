@@ -36,3 +36,11 @@ test('grilla no cuenta rechazadas y distingue pendiente de ocupada', () => {
   assert.equal(libre.estado, 'libre');
   assert.equal(libre.cupos, 2);
 });
+test('grilla acepta ocupación agregada sin exponer la lista de estudiantes', () => {
+  const publicada = { ...clase, capacidad: 3, cuposDisponibles: 1,
+    ocupacion: { activas: 2, pendientes: 1, aprobadas: 1, rechazadas: 2 } };
+  const celda = construirGrillaDisponibilidad([publicada], [], '2026-11-20')[0].celdas[1];
+  assert.equal(celda.estado, 'pendiente');
+  assert.equal(celda.cupos, 1);
+  assert.equal(celda.aprobadas, 1);
+});

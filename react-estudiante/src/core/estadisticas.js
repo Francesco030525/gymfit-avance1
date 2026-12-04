@@ -27,9 +27,11 @@ const minutos = hora => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5))
 export function construirGrillaDisponibilidad(clases, matriculas, fecha) {
   return clases.filter(clase => clase.fecha === fecha).map(clase => {
     const activas = matriculas.filter(m => String(m.claseId) === String(clase.id) && m.estado !== 'rechazada');
-    const pendientes = activas.filter(m => m.estado === 'pendiente').length;
-    const aprobadas = activas.filter(m => m.estado === 'aprobada').length;
-    const cupos = Math.max(0, Number(clase.capacidad) - activas.length);
+    const pendientes = clase.ocupacion?.pendientes ?? activas.filter(m => m.estado === 'pendiente').length;
+    const aprobadas = clase.ocupacion?.aprobadas ?? activas.filter(m => m.estado === 'aprobada').length;
+    const totalActivas = clase.ocupacion?.activas ?? activas.length;
+    const cupos = typeof clase.cuposDisponibles === 'number' ? clase.cuposDisponibles
+      : Math.max(0, Number(clase.capacidad) - totalActivas);
     const celdas = HORAS_KIOSKO.map(hora => {
       const inicio = minutos(hora);
       const programada = inicio < minutos(clase.horaFin) && inicio + 60 > minutos(clase.horaInicio);
