@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { Clase } from './core/modelos.js';
 import { Proveedores, useAuth, useTheme } from './contextos.jsx';
 import Navbar from './componentes/Navbar.jsx';
 import FormularioMatricula from './componentes/FormularioMatricula.jsx';
@@ -25,8 +24,8 @@ function Contenido() {
   const { usuario } = useAuth();
   const { oscuro } = useTheme();
   const ubicacion = useLocation();
-  const { datos, todas, cargando, error, crear, cancelar, actualizar } = useReservas(usuario?.id);
-  const cupos = clase => todas ? new Clase(clase).cuposDisponibles(todas) : null;
+  const { datos, cargando, error, crear, cancelar, actualizar } = useReservas(usuario?.id);
+  const cupos = clase => clase.cuposDisponibles ?? null;
   const proxima = datos.filter(m => m.estado !== 'rechazada').map(m => clases.find(c => String(c.id) === String(m.claseId)))
     .filter(Boolean).map(c => ({ clase: c, tiempo: new Date(c.fecha + 'T' + c.horaInicio + ':00').getTime() }))
     .filter(x => x.tiempo > ahora).sort((a, b) => a.tiempo - b.tiempo)[0];
@@ -56,7 +55,13 @@ function Contenido() {
     const clase = clases.find(c => String(c.id) === String(claseId));
     if (!clase) throw new Error('La clase ya no está disponible en el catálogo.');
     await crear(clase);
+    await cargarClases();
     setMensaje('Matrícula guardada en el API de GymFit.');
+  }
+
+  async function cancelarYActualizar(matricula) {
+    await cancelar(matricula);
+    await cargarClases();
   }
 
   return <div data-bs-theme={oscuro ? 'dark' : 'light'} className="app-shell">
@@ -68,13 +73,13 @@ function Contenido() {
         <Route path="/" element={<section><h1>Clases GymFit</h1><p>Explora el catálogo y matricúlate con datos del API compartido.</p><Link className="btn btn-primary" to="/catalogo">Ver clases</Link></section>} />
         <Route path="/catalogo" element={<Catalogo clases={clases} cargando={cargandoClases} error={errorClases} cupos={cupos} actualizar={cargarClases} />} />
         <Route path="/catalogo/:id" element={<Detalle cupos={cupos} />} />
-        <Route path="/mis-matriculas" element={<Protegida><MisMatriculas matriculas={datos} clases={clases} cargando={cargando || cargandoClases} error={error || (errorClases && new Error(errorClases))} actualizar={actualizar} cancelar={cancelar} /></Protegida>} />
+        <Route path="/mis-matriculas" element={<Protegida><MisMatriculas matriculas={datos} clases={clases} cargando={cargando || cargandoClases} error={error || (errorClases && new Error(errorClases))} actualizar={actualizar} cancelar={cancelarYActualizar} /></Protegida>} />
         <Route path="/nueva-matricula" element={<Protegida><section><h1>Nueva matrícula</h1>
-          {cargandoClases ? <p role="status">Cargando clases...</p>
+          {cargandoClases && clases.length === 0 ? <p role="status">Cargando clases...</p>
             : errorClases ? <p role="alert" className="alert alert-danger">{errorClases}</p>
               : clases.length === 0 ? <p>No hay clases disponibles en el API.</p>
-                : !todas && error ? <div role="alert" className="alert alert-danger">{error.message} <button className="btn btn-sm btn-outline-danger" onClick={() => actualizar(true).catch(() => {})}>Reintentar</button></div>
-                  : <FormularioMatricula key={ubicacion.search} clases={clases} matriculas={todas} usuario={usuario} claseInicial={new URLSearchParams(ubicacion.search).get('claseId')} cargando={cargando} onIntento={() => setMensaje('')} onGuardar={guardar} />}
+                : error && !cargando ? <div role="alert" className="alert alert-danger">{error.message} <button className="btn btn-sm btn-outline-danger" onClick={() => actualizar(true).catch(() => {})}>Reintentar</button></div>
+                  : <FormularioMatricula key={ubicacion.search} clases={clases} matriculas={datos} usuario={usuario} claseInicial={new URLSearchParams(ubicacion.search).get('claseId')} cargando={cargando || cargandoClases} onIntento={() => setMensaje('')} onGuardar={guardar} />}
         </section></Protegida>} />
         <Route path="/login" element={usuario ? <Navigate to="/mis-matriculas" replace /> : <Login />} />
         <Route path="*" element={<section><h1>404</h1><p>Página no encontrada.</p><Link to="/">Ir al inicio</Link></section>} />

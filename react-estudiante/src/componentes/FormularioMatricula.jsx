@@ -17,10 +17,11 @@ export default function FormularioMatricula({ clases, matriculas, usuario, clase
     catch (error) { nuevos.codigo = error.message; }
     const datosClase = clases.find(c => String(c.id) === claseId);
     if (!datosClase) nuevos.claseId = 'Selecciona una clase.';
-    if (datosClase && !Array.isArray(matriculas)) nuevos.claseId = 'Espera a que se cargue la ocupación de las clases.';
+    if (datosClase && !Array.isArray(matriculas)) nuevos.claseId = 'Espera a que se carguen tus matrículas.';
     if (datosClase && Array.isArray(matriculas)) {
       try { new Matricula({ claseId, usuarioId: usuario.id }).validarCupo(new Clase(datosClase), matriculas); }
       catch (error) { nuevos.claseId = error.message; }
+      if (!nuevos.claseId && datosClase.cuposDisponibles <= 0) nuevos.claseId = 'La clase no tiene cupos disponibles.';
     }
     setErrores(nuevos);
     if (Object.keys(nuevos).length) return;

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { Clase, Matricula } from './modelos';
 import { GymfitService } from './gymfit.service';
+import { mensajeApi } from './errores-api';
 function codigoGymFit(control: AbstractControl): ValidationErrors | null {
   return /^GYM-[A-Z]{2,4}-\d{3}$/.test(control.value || '') ? null : { codigoGymFit: true };
 }
@@ -51,7 +52,7 @@ export class FormularioClaseComponent implements OnInit {
     if (!this.id) return;
     forkJoin({ clase: this.api.clase(this.id), matriculas: this.api.matriculas() }).subscribe({
       next: ({ clase, matriculas }) => { this.form.patchValue(clase); this.matriculas = matriculas; this.cdr.markForCheck(); },
-      error: () => { this.error = 'No se pudo cargar la clase.'; this.cdr.markForCheck(); }
+      error: fallo => { this.error = mensajeApi(fallo, 'No se pudo cargar la clase.'); this.cdr.markForCheck(); }
     });
   }
   guardar() {
@@ -64,7 +65,7 @@ export class FormularioClaseComponent implements OnInit {
     const peticion = this.id ? this.api.actualizar(this.id, clase) : this.api.crear(clase);
     peticion.subscribe({
       next: () => this.router.navigate(['/clases']),
-      error: () => { this.error = 'No se pudo guardar la clase en la API.'; this.cdr.markForCheck(); }
+      error: fallo => { this.error = mensajeApi(fallo, 'No se pudo guardar la clase en la API.'); this.cdr.markForCheck(); }
     });
   }
 }

@@ -1,8 +1,7 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { validarCorreo } from './core/validadores.js';
-import { buscarUsuarios } from './servicios/clienteFetch.js';
-
-const CLAVE_SESION = 'gymfit-sesion-demo';
+import { iniciarSesion } from './servicios/clienteAxios.js';
+import { guardarSesion, leerSesion, limpiarSesion } from './servicios/sesion.js';
 
 export const AuthContext = createContext(null);
 export const ThemeContext = createContext(null);
@@ -10,26 +9,27 @@ export const useAuth = () => useContext(AuthContext);
 export const useTheme = () => useContext(ThemeContext);
 
 export function Proveedores({ children }) {
-  const [usuario, setUsuario] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(CLAVE_SESION) || 'null'); }
-    catch { return null; }
-  });
+  const [sesion, setSesion] = useState(leerSesion);
+  const usuario = sesion?.usuario || null;
   const [oscuro, setOscuro] = useState(false);
+  useEffect(() => {
+    const expirada = () => setSesion(null);
+    window.addEventListener('gymfit-sesion-expirada', expirada);
+    return () => window.removeEventListener('gymfit-sesion-expirada', expirada);
+  }, []);
   async function login(correo, password) {
     const normalizado = correo.trim().toLowerCase();
     validarCorreo(normalizado);
-    const usuarios = await buscarUsuarios(normalizado);
-    const encontrado = usuarios?.find(u => u.correo.toLowerCase() === normalizado && u.password === password && u.rol === 'estudiante');
-    if (!encontrado) throw new Error('Correo o contraseña incorrectos.');
-    const { password: _password, ...perfil } = encontrado;
-    localStorage.setItem(CLAVE_SESION, JSON.stringify(perfil));
-    setUsuario(perfil);
+    const respuesta = await iniciarSesion(normalizado, password);
+    if (respuesta.usuario.rol !== 'estudiante') throw new Error('Esta cuenta no corresponde a un estudiante.');
+    guardarSesion(respuesta);
+    setSesion(respuesta);
   }
   function logout() {
-    localStorage.removeItem(CLAVE_SESION);
-    setUsuario(null);
+    limpiarSesion();
+    setSesion(null);
   }
-  return <AuthContext.Provider value={{ usuario, login, logout }}>
+  return <AuthContext.Provider value={{ usuario, token: sesion?.token || null, login, logout }}>
     <ThemeContext.Provider value={{ oscuro, alternar: () => setOscuro(v => !v) }}>{children}</ThemeContext.Provider>
   </AuthContext.Provider>;
 }

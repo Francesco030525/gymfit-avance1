@@ -4,7 +4,7 @@ import GrillaDisponibilidad from './components/GrillaDisponibilidad.vue';
 import { construirGrillaDisponibilidad } from './core/estadisticas.js';
 
 const API = 'http://localhost:3000';
-const clases = ref([]), matriculas = ref([]), error = ref(''), cargando = ref(true);
+const clases = ref([]), error = ref(''), cargando = ref(true);
 const fecha = ref(''), sede = ref(''), seleccionada = ref(null), ultimaActualizacion = ref('');
 let intervalo;
 
@@ -15,8 +15,8 @@ async function leer(recurso) {
 }
 async function actualizar() {
   try {
-    const [nuevasClases, nuevasMatriculas] = await Promise.all([leer('clases'), leer('matriculas')]);
-    clases.value = nuevasClases; matriculas.value = nuevasMatriculas;
+    const nuevasClases = await leer('clases');
+    clases.value = nuevasClases;
     if (!fecha.value && nuevasClases.length) fecha.value = [...new Set(nuevasClases.map(c => c.fecha))].sort()[0];
     ultimaActualizacion.value = new Date().toLocaleTimeString('es-PE');
     error.value = '';
@@ -28,7 +28,7 @@ onUnmounted(() => clearInterval(intervalo));
 const fechas = computed(() => [...new Set(clases.value.map(c => c.fecha))].sort());
 const sedes = computed(() => [...new Set(clases.value.map(c => c.sede))].sort());
 const filtradas = computed(() => clases.value.filter(c => !sede.value || c.sede === sede.value));
-const grilla = computed(() => construirGrillaDisponibilidad(filtradas.value, matriculas.value, fecha.value));
+const grilla = computed(() => construirGrillaDisponibilidad(filtradas.value, [], fecha.value));
 </script>
 
 <template>

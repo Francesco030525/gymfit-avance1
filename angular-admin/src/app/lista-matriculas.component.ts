@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { Clase, Matricula, Usuario } from './modelos';
 import { GymfitService } from './gymfit.service';
 import { EstadoMatriculaPipe } from './estado.pipe';
+import { mensajeApi } from './errores-api';
 @Component({
   standalone: true, imports: [NgFor, NgIf, NgClass, EstadoMatriculaPipe],
   template: `<h1>Matrículas</h1><p *ngIf="error" class="alert alert-danger">{{error}}</p>
@@ -22,7 +23,7 @@ export class ListaMatriculasComponent implements OnInit {
   clases: Clase[] = []; matriculas: Matricula[] = []; usuarios: Usuario[] = []; error = ''; mensaje = ''; procesando = '';
   ngOnInit() { forkJoin({ clases: this.api.clases(), matriculas: this.api.matriculas(), usuarios: this.api.usuarios() }).subscribe({
     next: datos => { Object.assign(this, datos); this.cdr.markForCheck(); },
-    error: () => { this.error = 'No se pudieron cargar las matrículas.'; this.cdr.markForCheck(); }
+    error: fallo => { this.error = mensajeApi(fallo, 'No se pudieron cargar las matrículas.'); this.cdr.markForCheck(); }
   }); }
   nombreClase(id: string) { return this.clases.find(c => String(c.id) === String(id))?.nombre || 'Clase eliminada'; }
   nombreUsuario(id: string) { return this.usuarios.find(u => String(u.id) === String(id))?.nombre || 'Usuario desconocido'; }
@@ -34,8 +35,8 @@ export class ListaMatriculasComponent implements OnInit {
         this.mensaje = `La matrícula ${actualizada.codigo} ahora está ${estado}.`;
         this.procesando = ''; this.cdr.markForCheck();
       },
-      error: () => {
-        this.error = 'No se pudo cambiar el estado de la matrícula. Comprueba el API e inténtalo de nuevo.';
+      error: fallo => {
+        this.error = mensajeApi(fallo, 'No se pudo cambiar el estado de la matrícula.');
         this.procesando = ''; this.cdr.markForCheck();
       }
     });
